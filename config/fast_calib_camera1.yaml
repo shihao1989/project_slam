@@ -1,0 +1,62 @@
+# FAST-Calib Configuration - Camera #1
+# Hardware: Hikvision MV-CU013-A0UC (USB) + Livox Avia
+# Date: 2025-10-27
+
+# Camera intrinsics (待标定 - to be calibrated)
+# 当前值为占位符，需要使用ROS camera_calibration包进行标定
+# Current values are placeholders, need calibration using ROS camera_calibration package
+fx: 1000.0  # 待标定
+fy: 1000.0  # 待标定
+cx: 640.0   # 图像中心 (1280/2)
+cy: 512.0   # 图像中心 (1024/2)
+k1: 0.0     # 待标定
+k2: 0.0     # 待标定
+p1: 0.0     # 待标定
+p2: 0.0     # 待标定
+
+# Calibration target parameters
+# 根据实际标定板测量值调整 - Adjust based on actual calibration board measurements
+marker_size: 0.20           # ArUco marker边长 (单位:米)
+delta_width_qr_center: 0.55  # 水平方向两个marker中心距离的一半 (单位:米)
+delta_height_qr_center: 0.35 # 垂直方向两个marker中心距离的一半 (单位:米)
+delta_width_circles: 0.5    # 水平方向两个圆孔中心距离 (单位:米)
+delta_height_circles: 0.4   # 垂直方向两个圆孔中心距离 (单位:米)
+circle_radius: 0.12         # 圆孔半径 (单位:米)
+
+# Distance filter - 适用于3-5米标定距离
+# 根据实际标定板位置调整 - Adjust based on actual board position
+x_min: 2.5   # 前向最小距离
+x_max: 6.0   # 前向最大距离
+y_min: -1.5  # 左右范围
+y_max: 1.5
+z_min: -0.5  # 高度范围
+z_max: 2.5
+
+# Input topics
+lidar_topic: "/livox/lidar"           # Livox Avia点云话题
+camera_topic: "/hikrobot_camera/rgb"  # 海康相机图像话题
+image_topic: "/hikrobot_camera/rgb"   # 图像话题（用于ArUco检测）
+
+# For rosbag mode (optional)
+# bag_path: "/home/jgc/calib_data/camera1_calib.bag"
+# image_path: "/home/jgc/calib_data/camera1_calib.jpg"
+
+# Output
+output_path: "/home/jgc/project_slam/calib_results/camera1"
+
+# Calibration notes:
+# 1. 标定板要求 (Calibration board requirements):
+#    - 4个ArUco marker (字典: 6x6, ID: 1-4)
+#    - 4个圆孔用于点云匹配
+#    - 建议尺寸: ~1.3m x 1.0m
+#
+# 2. 数据采集 (Data collection):
+#    - 放置标定板在传感器前方3-5米
+#    - 确保LiDAR能扫到圆孔
+#    - 确保相机能清晰看到所有marker
+#    - 可使用rosbag录制或实时标定
+#
+# 3. 标定流程 (Calibration workflow):
+#    Step 1: 相机内参标定 (camera intrinsic calibration)
+#    Step 2: 使用此配置文件运行FAST-Calib
+#    Step 3: 验证标定精度

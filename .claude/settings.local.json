@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ping:*)",
+      "Read(//home/jgc/catkin_ws/src/FAST_LIO/**)",
+      "Bash(./start_full_slam.sh:*)",
+      "Bash(rosnode list:*)",
+      "Bash(rostopic list:*)",
+      "Read(//tmp/**)",
+      "Bash(/tmp/monitor_hdl.sh)",
+      "Bash(rostopic echo:*)",
+      "Read(//home/jgc/slam_ws/src/hdl_graph_slam/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

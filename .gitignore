@@ -1,0 +1,118 @@
+# Git Ignore for LiDAR SLAM & Detection Project
+
+# ============================================
+# ROS Build Artifacts
+# ============================================
+build/
+devel/
+install/
+.catkin_workspace
+*.autosave
+
+# ============================================
+# Python Build Artifacts
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build_temp/
+.eggs/
+*.whl
+pip-wheel-metadata/
+
+# ============================================
+# C++ Build Artifacts
+# ============================================
+*.o
+*.a
+*.lo
+*.la
+*.out
+*.exe
+*.dll
+*.dylib
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps
+
+# ============================================
+# TensorRT & Deep Learning Models
+# ============================================
+*.trt
+*.engine
+*.onnx.cache
+*.plan
+
+# ============================================
+# IDE & Editor
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.bak
+
+# ============================================
+# Logs & Temporary Files
+# ============================================
+*.log
+*.tmp
+*.temp
+/tmp/
+logs/
+
+# ============================================
+# Node.js (Web UI)
+# ============================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.pnpm-debug.log
+
+# ============================================
+# Data Files (Optional - Uncomment if needed)
+# ============================================
+# Large data files are usually not committed
+# *.pcd
+# *.bag
+# *.h5
+# *.hdf5
+# maps/
+
+# ============================================
+# AI Context Metadata
+# ============================================
+.claude/index.json
+
+# ============================================
+# System Files
+# ============================================
+.Trash-*
+.nfs*
+
+# ============================================
+# Documentation Build
+# ============================================
+docs/_build/
+docs/.doctrees/
+*.pdf
+!docs/**/*.pdf
+
+# ============================================
+# Keep Important Empty Directories
+# ============================================
+!.gitkeep

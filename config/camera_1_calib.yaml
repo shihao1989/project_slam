@@ -1,0 +1,74 @@
+# LiDAR-Camera Calibration Config - Camera #1
+# Livox Avia + Hikvision MV-CA050-10GM
+#
+# ⚠️ 重要: 相机内参需要在运行ROS节点后从/camera_1/camera_info获取
+# 临时使用MV-CA050-10GM的估计值 (fx≈fy≈focal_length_pixels)
+
+common:
+    # 数据路径 (标定时修改)
+    image_path:  "/home/jgc/project_slam/calibration_data/camera_1/images"
+    pcd_path:  "/home/jgc/project_slam/calibration_data/camera_1/pcds"
+    result_path:  "/home/jgc/project_slam/calibration_data/camera_1/extrinsic.txt"
+    data_num: 5  # 使用5组不同场景数据 (多场景标定更准确)
+
+# 相机内参 (需要从实际相机获取)
+# 运行: rostopic echo /camera_1/camera_info -n 1
+camera:
+    # 临时值 - 基于1224×1024分辨率估算
+    # fx, fy: 焦距 (像素单位)
+    # cx, cy: 主点坐标 (图像中心)
+    camera_matrix: [1200.0,  0.0,      612.0,
+                    0.0,     1200.0,  512.0,
+                    0.0,     0.0,      1.0     ]
+
+    # 畸变系数 (k1, k2, p1, p2, k3)
+    # 海康工业相机畸变通常较小
+    dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+# 标定参数
+calib:
+    calib_config_file: "/home/jgc/catkin_ws/src/livox_camera_calib/config/config_outdoor.yaml"
+
+    # 使用粗标定 (初始外参未知时)
+    use_rough_calib: true
+
+    # 外参初始估计 (需要手工测量或CAD设计提供)
+    # 默认: 相机在LiDAR正前方, Z轴向前, Y轴向下
+    # 实际部署时需要根据机械安装调整
+    initial_extrinsic:
+        tx: 0.15  # X方向平移 (米) - 相机在LiDAR右侧
+        ty: 0.0   # Y方向平移 (米)
+        tz: 0.05  # Z方向平移 (米) - 相机略高于LiDAR
+        roll: 0.0   # 绕X轴旋转 (度)
+        pitch: 0.0  # 绕Y轴旋转 (度)
+        yaw: 0.0    # 绕Z轴旋转 (度)
+
+# 标定质量要求
+quality:
+    # 重投影误差阈值 (像素)
+    max_reprojection_error: 2.0
+
+    # 最小边缘点数 (每个场景)
+    min_edge_points: 100
+
+    # 场景多样性要求
+    # - 建议包含不同距离的场景 (5m, 10m, 20m, 30m, 40m)
+    # - 建议包含不同方向的边缘 (水平、竖直、倾斜)
+    # - 避免纯粹平面场景
+
+# 数据采集指南
+collection_guide:
+    # 1. 场景选择
+    # - 室外堆场环境
+    # - 包含明显的直线边缘 (建筑物边缘、地面线、集装箱边缘等)
+    # - 避免动态物体 (车辆、人员)
+
+    # 2. 采集参数
+    # - 每个场景静止采集5-10秒
+    # - 共采集5个不同场景
+    # - LiDAR和Camera必须完全同步 (使用PTP时间同步)
+
+    # 3. 数据质量检查
+    # - 图像清晰, 无运动模糊
+    # - 点云密集, 噪声较少
+    # - 边缘特征明显

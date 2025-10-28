@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 发布静态TF -->
+    <node pkg="tf" type="static_transform_publisher" name="map_to_camera_init"
+          args="0 0 0 0 0 0 map camera_init 100"/>
+
+    <!-- 使用pcd_to_pointcloud转换器发布PCD文件 -->
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="merged_map_publisher"
+          args="/home/jgc/project_slam/merged_recent_50.pcd 0.1" output="screen">
+        <remap from="/cloud_pcd" to="/merged_map"/>
+        <param name="frame_id" value="camera_init"/>
+    </node>
+
+    <!-- 启动RViz -->
+    <node pkg="rviz" type="rviz" name="rviz_merged_map"
+          args="-d $(find slam)/config/view_merged_map.rviz" required="false"/>
+</launch>
