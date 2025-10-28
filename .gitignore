@@ -103,14 +103,22 @@ yarn-error.log*
 .pnpm-debug.log
 
 # ============================================
-# Data Files (Optional - Uncomment if needed)
+# Data Files
 # ============================================
-# Large data files are usually not committed
-# *.pcd
-# *.bag
-# *.h5
-# *.hdf5
-# maps/
+# Large data files should not be committed to git
+*.pcd
+*.bag
+*.h5
+*.hdf5
+maps/
+
+# ============================================
+# Large Binary Packages
+# ============================================
+# Camera SDK and other large installers
+MVS*.zip
+MVS*.deb
+*.deb
 
 # ============================================
 # AI Context Metadata
