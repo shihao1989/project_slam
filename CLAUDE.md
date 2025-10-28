@@ -15,19 +15,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Vision
 
-Build a **production-ready LiDAR-based perception system** for autonomous vehicles and robotics applications, combining:
+**堆场智能监控系统 (Yard Intelligent Monitoring System)**
 
-1. **Real-time SLAM** with incremental optimization (GTSAM iSAM2) for long-duration mapping
-2. **3D object detection and tracking** using state-of-the-art deep learning models
-3. **Dual architecture**: Non-ROS high-performance pipeline (LSD) + ROS integration for compatibility
-4. **Multi-sensor fusion**: LiDAR, camera, radar, IMU with precise time synchronization (PTP)
-5. **Web-based tools**: Interactive 3D visualization, map editing, and configuration management
+This project implements a **fixed multi-LiDAR monitoring system** for a 200m × 100m yard using 14 Livox Avia sensors deployed on 25m towers, providing:
 
-**Key Design Principles**:
-- **Performance First**: Zero-copy data paths, GPU acceleration, real-time constraints
-- **Modularity**: Pluggable sensor drivers, detection models, SLAM backends
-- **Production Ready**: Robust error handling, logging, health monitoring
-- **Developer Friendly**: Clear documentation, standardized interfaces, containerized deployment
+1. **Offline High-Precision Mapping**: FAST-LIO + FAST-LIO-SAM (GTSAM iSAM2) for global map generation
+2. **Fixed LiDAR Localization**: FAST-LIO-LOCALIZATION for real-time NDT-based positioning (10-30cm accuracy)
+3. **Real-time 3D Detection**: OpenPCDet (DSVT model) with TensorRT acceleration for vehicle/container/person detection
+4. **3D Multi-Object Tracking**: AB3DMOT for persistent target tracking
+5. **Colored Map Generation**: OmniColor offline processing for RGB point cloud visualization
+
+**Key Architecture Decisions**:
+- **Two-Phase Design**: Offline mapping (3 days, once) + Online detection (continuous)
+- **No Real-Time SLAM**: Uses pre-built static map for lightweight NDT localization
+- **Distributed Detection**: 14 parallel detection streams with 3D NMS fusion
+- **PTP Time Sync**: IEEE 1588 for LiDAR-IMU synchronization
+- **3-Week Development**: Leverages existing validated systems (FAST-LIO, FAST-LIO-SAM)
+
+**Note**: The `lidar-slam-detection/` (LSD Framework) directory exists as **reference material only** and is NOT part of the active implementation.
 
 ---
 
@@ -37,88 +42,52 @@ Build a **production-ready LiDAR-based perception system** for autonomous vehicl
 
 ```mermaid
 graph TD
-    ROOT["<b>project_slam/</b><br/>LiDAR SLAM & Detection System"]
+    ROOT["<b>project_slam/</b><br/>堆场智能监控系统"]
 
-    %% LSD Framework Branch
-    LSD["<b>lidar-slam-detection/</b><br/>LSD Framework (Non-ROS)"]
-    SLAM_LSD["slam/<br/>SLAM Algorithms"]
-    SENSOR_INF["sensor_inference/<br/>Object Detection"]
-    SENSOR_DRV["sensor_driver/<br/>Sensor Drivers"]
-    CALIB["calibration/<br/>Calibration Tools"]
-    MODULE["module/<br/>Pipeline Framework"]
-    WEB_UI["web_ui/<br/>Web Interface"]
-    TOOLS["tools/<br/>Utilities"]
+    %% Active System - ROS Workspace Branch
+    ROS_SRC["<b>src/</b> - 主要实现<br/>ROS Workspace (Symlinked)"]
+    FAST_LIO["FAST_LIO/<br/>前端里程计"]
+    FAST_LIO_SAM["FAST-LIO-SAM/<br/>后端优化 (GTSAM iSAM2)"]
+    LIVOX["livox_ros_driver/<br/>Livox Avia 驱动"]
+    OPENPCDET["OpenPCDet/<br/>3D 目标检测"]
+    AB3DMOT["AB3DMOT/<br/>3D 跟踪"]
+    FAST_LOC["FAST-LIO-LOCALIZATION/<br/>固定定位 (待部署)"]
 
-    %% ROS Workspace Branch
-    ROS_SRC["<b>src/</b><br/>ROS Workspace (Symlinked)"]
-    FAST_LIO["FAST_LIO/<br/>Frontend Odometry"]
-    FAST_LIO_SAM["FAST-LIO-SAM/<br/>Backend Optimization"]
-    LIVOX["livox_ros_driver/<br/>LiDAR Driver"]
-    OPENPCDET["OpenPCDet/<br/>3D Detection"]
-    AB3DMOT["AB3DMOT/<br/>3D Tracking"]
-    HDL_LOC["hdl_localization/<br/>(Reference Only)"]
+    %% Reference Only - LSD Framework
+    LSD["<b>lidar-slam-detection/</b><br/>📚 仅供参考<br/>(非主要实现)"]
 
     %% Scripts Branch
-    SCRIPTS["*.sh<br/>Management Scripts"]
+    SCRIPTS["*.sh<br/>系统管理脚本"]
+    DOCS["*.md<br/>项目文档"]
 
-    ROOT --> LSD
     ROOT --> ROS_SRC
     ROOT --> SCRIPTS
-
-    LSD --> SLAM_LSD
-    LSD --> SENSOR_INF
-    LSD --> SENSOR_DRV
-    LSD --> CALIB
-    LSD --> MODULE
-    LSD --> WEB_UI
-    LSD --> TOOLS
+    ROOT --> DOCS
+    ROOT -.参考.-> LSD
 
     ROS_SRC --> FAST_LIO
     ROS_SRC --> FAST_LIO_SAM
     ROS_SRC --> LIVOX
     ROS_SRC --> OPENPCDET
     ROS_SRC --> AB3DMOT
-    ROS_SRC --> HDL_LOC
+    ROS_SRC --> FAST_LOC
 
-    %% Clickable links to module documentation
-    click LSD "/home/jgc/project_slam/lidar-slam-detection/CLAUDE.md" "LSD Framework Documentation"
-    click SLAM_LSD "/home/jgc/project_slam/lidar-slam-detection/slam/CLAUDE.md" "SLAM Module Documentation"
-    click SENSOR_INF "/home/jgc/project_slam/lidar-slam-detection/sensor_inference/CLAUDE.md" "Object Detection Documentation"
-    click SENSOR_DRV "/home/jgc/project_slam/lidar-slam-detection/sensor_driver/CLAUDE.md" "Sensor Driver Documentation"
-    click FAST_LIO "/home/jgc/project_slam/src/FAST_LIO/CLAUDE.md" "FAST-LIO Documentation"
-    click FAST_LIO_SAM "/home/jgc/project_slam/src/FAST-LIO-SAM/CLAUDE.md" "FAST-LIO-SAM Documentation"
-    click LIVOX "/home/jgc/project_slam/src/livox_ros_driver/CLAUDE.md" "Livox Driver Documentation"
-
-    style ROOT fill:#e1f5ff,stroke:#0366d6,stroke-width:3px
-    style LSD fill:#fff3cd,stroke:#ffc107,stroke-width:2px
-    style ROS_SRC fill:#d4edda,stroke:#28a745,stroke-width:2px
-    style FAST_LIO_SAM fill:#f8d7da,stroke:#dc3545,stroke-width:2px
+    %% Styling
+    style ROOT fill:#e1f5ff,stroke:#0366d6,stroke-width:4px
+    style ROS_SRC fill:#d4edda,stroke:#28a745,stroke-width:3px
+    style FAST_LIO_SAM fill:#f8d7da,stroke:#dc3545,stroke-width:3px
+    style FAST_LOC fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style LSD fill:#e9ecef,stroke:#6c757d,stroke-width:1px,stroke-dasharray: 5 5
+    style SCRIPTS fill:#cfe2ff,stroke:#0d6efd,stroke-width:2px
+    style DOCS fill:#f8f9fa,stroke:#adb5bd,stroke-width:1px
 ```
 
-### Dual Architecture Philosophy
+### System Architecture
 
-This project maintains **two parallel perception architectures**:
+**Active Implementation** (堆场智能监控系统):
 
-#### 1. LSD Framework (lidar-slam-detection/) - Non-ROS
-**Why avoid ROS?** Reduce data copying overhead for high-bandwidth sensors:
-- LiDAR: ~20MB/s point cloud data
-- Camera: ~180MB/s image streams (1920x1080 @ 30Hz)
-
-**Design Pattern**: Configurable pipeline (like GStreamer/FFmpeg)
-- **Source modules**: Parse and synchronize sensor data
-- **Processing modules**: Detect, SLAM
-- **Sink modules**: Output via UDP/HTTP or disk
-- **Common modules**: Data split/merge operations
-
-**Message System**: ZeroCM (fork of LCM) with ROS-compatible types
-- IPC and UDP Multicast for inter-process communication
-- Zero-copy shared memory for large data (point clouds, images)
-
-**Visualization**: TViz web-based 3D viewer (like RViz)
-- Access: http://localhost/tviz or http://localhost:1234/tviz
-
-#### 2. ROS Pipeline (src/) - FAST-LIO + FAST-LIO-SAM
-**Why use ROS?** Ecosystem compatibility and incremental backend optimization
+#### Phase 1: Offline Mapping (FAST-LIO + FAST-LIO-SAM)
+**Purpose**: Generate high-precision static global map once (3 days)
 
 **Frontend**: FAST-LIO (LiDAR-Inertial Odometry)
 - Tightly-coupled LiDAR-IMU fusion
@@ -132,81 +101,99 @@ This project maintains **two parallel perception architectures**:
 - Keyframe trigger: 1.5m distance or 15° rotation
 - Real-time global optimization with incremental solver
 - Outputs: `/corrected_path`, `/loop_closure_markers`, `/keyframes`, `/optimized_map`
+- **Result**: `global_map.pcd` (2-3GB high-precision map)
 
-**Key Advantage over hdl_graph_slam**:
-- **Incremental optimization** (iSAM2) vs batch optimization (G2O)
-- Lower memory footprint for long-duration mapping
-- Easier to extend with GPS/visual/wheel odometry factors
+#### Phase 2: Fixed Detection System (Continuous Operation)
+**Purpose**: Real-time 24/7 monitoring using 14 fixed Livox Avia LiDARs
 
-**Coordinate Frames**:
-```
-map (global)
- └─ odom / camera_init (FAST-LIO odometry frame)
-     └─ body / base_link (sensor body frame)
-```
+**Localization**: FAST-LIO-LOCALIZATION (📦 To be deployed)
+- NDT matching against `global_map.pcd`
+- Localization accuracy: 10-30cm
+- Update rate: 10Hz
+- Per-LiDAR independent localization node
+- Publishes TF: `lidar_N_frame → map_frame`
+
+**Detection**: OpenPCDet (DSVT model)
+- TensorRT FP16 acceleration (45+ FPS per stream)
+- 14 parallel detection streams
+- Detects: vehicles, containers, persons
+- Detection fusion: 3D NMS (IoU > 0.5)
+
+**Tracking**: AB3DMOT
+- 3D Kalman filtering
+- Multi-sensor association
+- Track ID persistence
+
+**Colored Map Generation** (Offline, for visualization):
+- OmniColor: 360° camera-LiDAR global pose optimization
+- Input: RGB panorama images from Hikrobot industrial cameras
+- Output: Colored point cloud (PLY format)
+
+**Key Advantage over M-LOAM Approach**:
+- **No Real-Time SLAM**: Eliminates 14-stream SLAM computational burden (60% reduction)
+- **Detection Latency**: <200ms (vs >500ms with real-time SLAM)
+- **Development Time**: 3 weeks (vs 12 weeks with M-LOAM adaptation)
+- **Technical Risk**: Low (leverages validated systems vs uncertain Livox adaptation)
+- **System Complexity**: Medium (localization + detection vs high with multi-LiDAR SLAM)
+
+**Reference Material**:
+The `lidar-slam-detection/` (LSD Framework) directory contains a complete non-ROS perception architecture with ZeroCM messaging, pipeline framework, and web-based visualization (TViz). This is kept for **reference purposes only** and demonstrates alternative design patterns for high-bandwidth sensor processing.
 
 ---
 
 ## Module Index
 
+**堆场智能监控系统 - 主要实现模块**:
+
 | Module Path | Language | Purpose | Status |
 |------------|----------|---------|--------|
-| **LSD Framework (Non-ROS)** |
-| `lidar-slam-detection/` | Python/C++ | Complete perception architecture | Active |
-| `lidar-slam-detection/slam/` | C++ (pybind11) | FAST-LIO, hdl_graph_slam, localization | Active |
-| `lidar-slam-detection/sensor_inference/` | Python/C++/CUDA | YOLOv5, CenterPoint detection | Active |
-| `lidar-slam-detection/sensor_driver/` | C++ | LiDAR, IMU, camera, radar drivers | Active |
-| `lidar-slam-detection/calibration/` | Python | Camera, LiDAR-IMU calibration | Active |
-| `lidar-slam-detection/module/` | Python | Pipeline framework, module manager | Active |
-| `lidar-slam-detection/web_ui/` | TypeScript/React | TViz 3D viewer, map editor | Active |
-| `lidar-slam-detection/tools/` | Python/C++ | rosbag conversion, data processing | Active |
-| **ROS Workspace (Active System)** |
-| `src/FAST_LIO/` | C++/ROS | LiDAR-inertial frontend odometry | Active |
-| `src/FAST-LIO-SAM/` | C++/ROS | GTSAM iSAM2 backend optimization | Active |
-| `src/livox_ros_driver/` | C++/ROS | Livox Avia LiDAR driver with PTP | Active |
-| `src/OpenPCDet/` | Python/PyTorch | 3D object detection framework | Reference |
-| `src/AB3DMOT/` | Python | 3D multi-object tracking | Reference |
-| **ROS Workspace (Reference Only)** |
-| `src/hdl_localization/` | C++/ROS | 3D LiDAR localization | Reference |
-| `src/hdl_graph_slam/` | C++/ROS | G2O-based pose graph SLAM | Deprecated |
-| `src/fast_gicp/` | C++/ROS | Fast GICP library | Dependency |
-| `src/ndt_omp/` | C++/ROS | Multi-threaded NDT | Dependency |
-| `src/LiDAR_IMU_Init/` | C++/ROS | LiDAR-IMU initialization | Reference |
+| **Phase 1: Offline Mapping** |
+| `src/FAST_LIO/` | C++/ROS | LiDAR-inertial frontend odometry | ✅ Active |
+| `src/FAST-LIO-SAM/` | C++/ROS | GTSAM iSAM2 backend optimization | ✅ Active |
+| `src/livox_ros_driver/` | C++/ROS | Livox Avia LiDAR driver with PTP | ✅ Active |
+| **Phase 2: Fixed Detection System** |
+| `src/FAST-LIO-LOCALIZATION/` | C++/ROS | NDT-based localization (against static map) | 📦 To Deploy |
+| `src/OpenPCDet/` | Python/PyTorch | 3D object detection (DSVT + TensorRT) | ✅ Active |
+| `src/AB3DMOT/` | Python | 3D multi-object tracking | ✅ Active |
+| **Colored Map Generation (Offline)** |
+| OmniColor (external) | Python/C++ | Camera-LiDAR global pose optimization | 📦 To Integrate |
+| Hikrobot Camera Driver | C++/ROS | Industrial camera ROS driver | 📦 To Deploy |
+| **System Management** |
+| `*.sh` | Bash | Startup/shutdown/monitoring scripts | ✅ Active |
+| `*.md` | Markdown | Project documentation (40+ files) | ✅ Active |
 
-**Module Status Legend**:
-- **Active**: Currently used in production system
-- **Reference**: Available for reference/experiments, not in main pipeline
-- **Deprecated**: Historical, replaced by better alternatives
-- **Dependency**: Required library for active modules
+**参考资料（非主要实现）**:
+
+| Module Path | Language | Purpose | Status |
+|------------|----------|---------|--------|
+| `lidar-slam-detection/` | Python/C++ | Complete non-ROS perception architecture | 📚 Reference |
+| `lidar-slam-detection/slam/` | C++ (pybind11) | SLAM algorithms (FAST-LIO, hdl_graph_slam) | 📚 Reference |
+| `lidar-slam-detection/sensor_inference/` | Python/C++/CUDA | Object detection (YOLOv5, CenterPoint) | 📚 Reference |
+| `lidar-slam-detection/sensor_driver/` | C++ | Sensor drivers (LiDAR, IMU, camera, radar) | 📚 Reference |
+| `lidar-slam-detection/calibration/` | Python | Camera, LiDAR-IMU calibration | 📚 Reference |
+| `lidar-slam-detection/module/` | Python | Pipeline framework, module manager | 📚 Reference |
+| `lidar-slam-detection/web_ui/` | TypeScript/React | TViz 3D viewer, map editor | 📚 Reference |
+| `lidar-slam-detection/tools/` | Python/C++ | rosbag conversion, data processing | 📚 Reference |
+| `src/hdl_localization/` | C++/ROS | 3D LiDAR localization | 📚 Reference |
+| `src/hdl_graph_slam/` | C++/ROS | G2O-based pose graph SLAM | 📚 Deprecated |
+| `src/fast_gicp/` | C++/ROS | Fast GICP library | 📚 Dependency |
+| `src/ndt_omp/` | C++/ROS | Multi-threaded NDT | 📚 Dependency |
+| `src/LiDAR_IMU_Init/` | C++/ROS | LiDAR-IMU initialization | 📚 Reference |
+
+**Status Legend**:
+- ✅ **Active**: Currently used in production system
+- 📦 **To Deploy**: Planned for integration within 3-week timeline
+- 📚 **Reference**: Available for reference/learning, not in main pipeline
+- 📚 **Deprecated**: Historical, replaced by better alternatives
+- 📚 **Dependency**: Required library for active modules
 
 ---
 
 ## Build Commands
 
-### LSD Framework (lidar-slam-detection)
+### Primary System (堆场智能监控系统)
 
-```bash
-cd /home/jgc/project_slam/lidar-slam-detection
-
-# Install dependencies
-bash tools/scripts/install_dependency.sh
-
-# Build the system (CMake + pybind11)
-python setup.py install
-
-# Generate TensorRT engines for detection models
-bash sensor_inference/pytorch_model/export/generate_trt.sh
-
-# Start the LSD system
-bash tools/scripts/start_system.sh
-
-# Stop the LSD system
-bash tools/scripts/stop_system.sh
-```
-
-**Build System**: `setup.py` uses CMake to build C++ components with pybind11 bindings. Build artifacts go to `build_temp/`.
-
-### ROS Workspaces
+#### ROS Workspaces
 
 ```bash
 # Build catkin_ws (FAST-LIO frontend + Livox driver)
@@ -222,14 +209,48 @@ source /home/jgc/catkin_ws/devel/setup.bash  # Overlay catkin_ws
 catkin_make
 source devel/setup.bash
 
-# Note: slam_ws (hdl_graph_slam) exists but is NOT used in current system
-# It's kept for reference/experimental purposes only
+# Future: Build FAST-LIO-LOCALIZATION (after deployment)
+# cd ~/catkin_ws/src
+# git clone https://github.com/HViktorTsoi/FAST_LIO_LOCALIZATION
+# cd ~/catkin_ws && catkin_make
 ```
 
 **Workspace Overlays**:
 1. `/opt/ros/noetic` (base ROS)
 2. `/home/jgc/catkin_ws` (FAST-LIO + Livox)
 3. `/home/jgc/fast_lio_sam_ws` (FAST-LIO-SAM, overlays catkin_ws)
+
+**Note**: `slam_ws` (hdl_graph_slam) exists but is NOT used in current system. It's kept for reference/experimental purposes only.
+
+---
+
+### Reference Material: LSD Framework (Optional)
+
+The LSD Framework is available for reference and learning purposes. It demonstrates an alternative non-ROS architecture with ZeroCM messaging and modular pipeline design.
+
+```bash
+cd /home/jgc/project_slam/lidar-slam-detection
+
+# Install dependencies (optional)
+bash tools/scripts/install_dependency.sh
+
+# Build the system (CMake + pybind11)
+python setup.py install
+
+# Generate TensorRT engines for detection models
+bash sensor_inference/pytorch_model/export/generate_trt.sh
+
+# Start the LSD system (for testing/learning)
+bash tools/scripts/start_system.sh
+
+# Stop the LSD system
+bash tools/scripts/stop_system.sh
+```
+
+**Note**: The LSD system is **not required** for the yard monitoring project. It serves as:
+- Reference implementation for non-ROS sensor processing
+- Learning resource for ZeroCM messaging patterns
+- Alternative design patterns for high-bandwidth data pipelines
 
 ---
 

@@ -1,4 +1,10 @@
-# Git Ignore for LiDAR SLAM & Detection Project
+# Git Ignore for Yard Intelligent Monitoring System (堆场智能监控系统)
+
+# ============================================
+# Project Structure Note
+# ============================================
+# - Main Implementation: ROS workspace (FAST-LIO + FAST-LIO-SAM + detection)
+# - Reference Only: lidar-slam-detection/ (LSD Framework)
 
 # ============================================
 # ROS Build Artifacts
@@ -52,6 +58,19 @@ _deps
 *.engine
 *.onnx.cache
 *.plan
+
+# ============================================
+# LSD Framework Build Artifacts (Reference Only)
+# ============================================
+lidar-slam-detection/build/
+lidar-slam-detection/build_temp/
+lidar-slam-detection/*.egg-info/
+lidar-slam-detection/dist/
+lidar-slam-detection/**/*.so
+lidar-slam-detection/**/*.o
+lidar-slam-detection/**/*.trt
+lidar-slam-detection/web_ui/node_modules/
+lidar-slam-detection/web_ui/dist/
 
 # ============================================
 # IDE & Editor
